@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusConnect - Campus Community Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal" style="display: flex;">
+        <div class="modal-content login-modal">
+            <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+            <div class="login-container">
+                <div class="login-header">
+                    <i class="fas fa-university"></i>
+                    <h2>CampusConnect</h2>
+                </div>
+                <p class="login-subtitle">Welcome Back</p>
+                
+                <div id="googleLoginDiv"></div>
+                
+                <div class="divider">or</div>
+                
+                <div style="background: #f0f7ff; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #2196f3;">
+                    <p style="margin: 0; font-size: 0.85rem; color: #1565c0;">
+                        <strong>📧 Demo Login:</strong><br>
+                        Student: raj@campus.com / 123456<br>
+                        Staff: admin@campus.com / 123456
+                    </p>
+                </div>
+                
+                <form id="emailLoginForm" class="email-login-form">
+                    <input type="email" placeholder="Email" id="emailInput" required>
+                    <input type="password" placeholder="Password" id="passwordInput" required>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid #eee;">
+                <p class="login-link">Don't have an account? <a href="#" onclick="showRegistrationPage(); return false;" style="color: #667eea; font-weight: 600;">Register here</a></p>
+                <p class="login-note">We only use your data to provide better services</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <button class="modal-close" onclick="closeRegistrationModal()">&times;</button>
+            <div class="registration-container">
+                <div class="login-header" style="margin-bottom: 25px;">
+                    <i class="fas fa-user-plus"></i>
+                    <h2>Join CampusConnect</h2>
+                </div>
+
+                <!-- Type Selection -->
+                <div style="margin-bottom: 25px;">
+                    <p style="text-align: left; margin-bottom: 10px; font-weight: 600;">I am a:</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <button type="button" class="type-btn active" onclick="selectType('student')" data-type="student">
+                            <i class="fas fa-graduation-cap"></i> Student
+                        </button>
+                        <button type="button" class="type-btn" onclick="selectType('staff')" data-type="staff">
+                            <i class="fas fa-chalkboard-user"></i> Staff
+                        </button>
+                    </div>
+                </div>
+
+                <form id="registrationForm" class="registration-form">
+                    <!-- Common Fields -->
+                    <input type="text" placeholder="First Name" id="regFirstName" required style="margin-bottom: 10px;">
+                    <input type="text" placeholder="Last Name" id="regLastName" required style="margin-bottom: 10px;">
+                    <input type="email" placeholder="Email" id="regEmail" required style="margin-bottom: 10px;">
+                    <input type="tel" placeholder="Phone" id="regPhone" required style="margin-bottom: 10px;">
+                    
+                    <!-- Student Fields -->
+                    <div id="studentFields" style="display: grid; gap: 10px;">
+                        <input type="text" placeholder="Roll Number" id="rollNumber">
+                        <input type="text" placeholder="Department" id="department">
+                        <input type="number" placeholder="Year (1-4)" id="year" min="1" max="4">
+                    </div>
+                    
+                    <!-- Staff Fields -->
+                    <div id="staffFields" style="display: none; gap: 10px;">
+                        <input type="text" placeholder="Employee ID" id="employeeId">
+                        <input type="text" placeholder="Designation" id="designation">
+                    </div>
+
+                    <input type="password" placeholder="Password" id="regPassword" required style="margin-bottom: 10px;">
+                    <input type="password" placeholder="Confirm Password" id="regConfirmPassword" required style="margin-bottom: 15px;">
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">
+                        <i class="fas fa-user-check"></i> Create Account
+                    </button>
+                </form>
+
+                <p class="login-link">Already have an account? <a href="#" onclick="closeRegistrationModal(); return false;" style="color: #667eea; font-weight: 600;">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Menu -->
+    <div id="userMenuBtn" class="user-menu-btn" style="display: none;">
+        <img id="userAvatar" class="user-avatar" alt="User">
+        <div class="user-dropdown">
+            <div class="user-info">
+                <p id="userName">User</p>
+                <p id="userEmail">user@email.com</p>
+            </div>
+            <hr style="margin: 10px 0; border: none; border-top: 1px solid #eee;">
+            <button onclick="goToModule('home')" class="btn-logout" style="text-align: left; background: none; border: none; cursor: pointer; padding: 10px; width: 100%; color: #333;">
+                <i class="fas fa-home"></i> Home
+            </button>
+            <button onclick="goToModule('admin')" class="btn-logout" id="adminMenuBtn" style="display: none; text-align: left; background: none; border: none; cursor: pointer; padding: 10px; width: 100%; color: #667eea; font-weight: 600;">
+                <i class="fas fa-shield-alt"></i> Admin Dashboard
+            </button>
+            <button onclick="logout()" class="btn-logout" style="text-align: left; background: none; border: none; cursor: pointer; padding: 10px; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-university"></i> CampusConnect
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link" onclick="goToModule('home'); return false;">Home</a>
+                <a href="#" class="nav-link" onclick="goToModule('lostfound'); return false;">Lost & Found</a>
+                <a href="#" class="nav-link" onclick="goToModule('complaints'); return false;">Complaints</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div id="mainContent">
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page-section" style="display: block;">
+            <!-- Hero Section -->
+            <div class="hero">
+                <div class="overlay"></div>
+                <div class="hero-content">
+                    <h1 class="title">Welcome to CampusConnect</h1>
+                    <p class="subtitle">Your Ultimate Campus Community Network</p>
+                    <p class="tagline">Connect, Share, and Solve Campus Issues Together!</p>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-primary" onclick="goToModule('lostfound')">
+                            <i class="fas fa-search"></i> Lost & Found
+                        </button>
+                        <button class="btn btn-secondary" onclick="goToModule('complaints')">
+                            <i class="fas fa-exclamation-circle"></i> Report Issues
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <section id="features" class="features">
+                <h2>Why Choose CampusConnect?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <h3>Find Lost Items</h3>
+                        <p>Easily report and search for lost or found campus items with photos and descriptions</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-message"></i>
+                        <h3>Report Issues</h3>
+                        <p>Quickly report campus complaints like infrastructure, security, or hygiene issues</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Community Driven</h3>
+                        <p>Connect with fellow students and staff to solve campus problems together</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-camera"></i>
+                        <h3>Photo Evidence</h3>
+                        <p>Upload or capture photos of items and issues for better documentation</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-search-plus"></i>
+                        <h3>Smart Search</h3>
+                        <p>Find items and information quickly with our intelligent search system</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-lock"></i>
+                        <h3>Secure & Private</h3>
+                        <p>Your data is safe with us - secure authentication and privacy guaranteed</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section id="stats" class="stats">
+                <div class="stat-card">
+                    <h3 id="totalUsers">0</h3>
+                    <p>Active Users</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalItems">0</h3>
+                    <p>Items Posted</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalComplaints">0</h3>
+                    <p>Issues Reported</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="resolvedComplaints">0</h3>
+                    <p>Resolved</p>
+                </div>
+            </section>
+
+            <!-- Quick Links -->
+            <section class="quick-links">
+                <h2>Quick Links</h2>
+                <div class="links-grid">
+                    <a href="#" onclick="goToModule('lostfound'); return false;" class="link-card">
+                        <i class="fas fa-book"></i>
+                        <span>Browse Lost Items</span>
+                    </a>
+                    <a href="#" onclick="goToModule('lostfound'); return false;" class="link-card">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Report Lost Item</span>
+                    </a>
+                    <a href="#" onclick="goToModule('complaints'); return false;" class="link-card">
+                        <i class="fas fa-envelope"></i>
+                        <span>View Complaints</span>
+                    </a>
+                    <a href="#" onclick="goToModule('complaints'); return false;" class="link-card">
+                        <i class="fas fa-pencil-alt"></i>
+                        <span>File Complaint</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer id="contact" class="footer">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>CampusConnect</h3>
+                        <p>Building stronger campus communities</p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Quick Links</h4>
+                        <ul>
+                            <li><a href="#">About Us</a></li>
+                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="#">Terms</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Follow Us</h4>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-facebook"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2026 CampusConnect. All rights reserved.</p>
+                </div>
+            </footer>
+        </div>
+
+        <!-- LOST & FOUND PAGE -->
+        <div id="lostFoundPage" class="page-section" style="display: none;">
+            <div style="max-width: 1200px; margin: 80px auto 40px; padding: 20px;">
+                <h2 style="margin-bottom: 20px;">
+                    <i class="fas fa-search"></i> Lost & Found Items
+                </h2>
+
+                <!-- Report Form -->
+                <div class="form-section" style="margin-bottom: 40px;">
+                    <h3>Report an Item</h3>
+                    <form id="lostFoundForm" style="display: grid; gap: 15px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <select id="itemType" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">Select Type</option>
+                                <option value="lost">Lost</option>
+                                <option value="found">Found</option>
+                            </select>
+                            <input type="text" id="itemName" placeholder="Item Name" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        
+                        <textarea id="itemDescription" placeholder="Description" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; min-height: 80px;"></textarea>
+                        
+                        <input type="text" id="itemLocation" placeholder="Location" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <input type="text" id="contactName" placeholder="Your Name" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                            <input type="tel" id="contactPhone" placeholder="Phone Number" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="photo-upload">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 600;">Add Photos</label>
+                            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="file" id="photoFile" accept="image/*" multiple style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                <button type="button" onclick="capturePhoto()" class="btn btn-secondary" style="white-space: nowrap;">
+                                    <i class="fas fa-camera"></i> Capture
+                                </button>
+                            </div>
+                            <div id="photoPreview" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px;"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Report Item
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Search Section -->
+                <div class="search-filter-section" style="margin-bottom: 30px;">
+                    <input type="text" id="searchItems" placeholder="🔍 Search by name, location, or description..." style="width: 100%; padding: 12px; border: 2px solid #667eea; border-radius: 8px; font-size: 1rem; margin-bottom: 15px;" oninput="searchItems()">
+                    
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterItems('all')">All Items</button>
+                        <button class="filter-btn" onclick="filterItems('lost')">Lost</button>
+                        <button class="filter-btn" onclick="filterItems('found')">Found</button>
+                    </div>
+                </div>
+
+                <!-- Items Display -->
+                <div id="itemsGrid" class="items-grid"></div>
+            </div>
+        </div>
+
+        <!-- COMPLAINTS PAGE -->
+        <div id="complaintsPage" class="page-section" style="display: none;">
+            <div style="max-width: 1200px; margin: 80px auto 40px; padding: 20px;">
+                <h2 style="margin-bottom: 20px;">
+                    <i class="fas fa-exclamation-circle"></i> Campus Complaints
+                </h2>
+
+                <!-- Report Form -->
+                <div class="form-section" style="margin-bottom: 40px;">
+                    <h3>File a Complaint</h3>
+                    <form id="complaintForm" style="display: grid; gap: 15px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <select id="complaintCategory" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">Select Category</option>
+                                <option value="infrastructure">Infrastructure</option>
+                                <option value="cleanliness">Cleanliness</option>
+                                <option value="security">Security</option>
+                                <option value="academic">Academic</option>
+                                <option value="facilities">Facilities</option>
+                                <option value="food">Food Quality</option>
+                                <option value="transport">Transport</option>
+                            </select>
+                            <select id="priorityLevel" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">Select Priority</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+
+                        <input type="text" id="complaintTitle" placeholder="Complaint Title" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+
+                        <textarea id="complaintDescription" placeholder="Detailed Description" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; min-height: 100px;"></textarea>
+
+                        <input type="text" id="complaintLocation" placeholder="Location" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <input type="text" id="complaintName" placeholder="Your Name" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                            <input type="tel" id="complaintPhone" placeholder="Phone Number" required style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="photo-upload">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 600;">Attach Evidence (Optional)</label>
+                            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="file" id="complaintPhoto" accept="image/*" multiple style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                <button type="button" onclick="captureComplaintPhoto()" class="btn btn-secondary" style="white-space: nowrap;">
+                                    <i class="fas fa-camera"></i> Capture
+                                </button>
+                            </div>
+                            <div id="complaintPhotoPreview" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px;"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Complaint
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Complaints Display -->
+                <h3 style="margin: 30px 0 20px;">All Complaints</h3>
+                <div id="complaintsGrid" class="items-grid"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN PAGE -->
+        <div id="adminPage" class="page-section" style="display: none;">
+            <!-- Admin content will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div id="cameraModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: 90%; max-width: 500px; text-align: center;">
+            <button class="modal-close" onclick="closeCameraModal()">&times;</button>
+            <h3>Capture Photo</h3>
+            <video id="videoFeed" style="width: 100%; margin: 20px 0; border-radius: 8px;"></video>
+            <button class="btn btn-primary" onclick="capturePhotoFromCamera()" style="width: 100%; margin-bottom: 10px;">
+                <i class="fas fa-camera"></i> Capture
+            </button>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="modules.js"></script>
+    <script src="script-spa.js"></script>
+</body>
+</html>

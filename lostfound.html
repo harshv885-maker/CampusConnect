@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found - CampusConnect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content login-modal">
+            <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+            <div class="login-container">
+                <div class="login-header">
+                    <i class="fas fa-university"></i>
+                    <h2>CampusConnect</h2>
+                </div>
+                <p class="login-subtitle">Welcome Back</p>
+                
+                <div id="googleLoginDiv"></div>
+                
+                <div class="divider">or</div>
+                
+                <form id="emailLoginForm" class="email-login-form">
+                    <input type="email" placeholder="Email" id="emailInput" required>
+                    <input type="password" placeholder="Password" id="passwordInput" required>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                
+                <p class="login-link">Don't have an account? <a href="registration.html">Register here</a></p>
+                <p class="login-note">We only use your data to provide better services</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Menu -->
+    <div id="userMenuBtn" class="user-menu-btn" style="display: none;">
+        <img id="userAvatar" class="user-avatar" alt="User">
+        <div class="user-dropdown">
+            <div class="user-info">
+                <p id="userName">User</p>
+                <p id="userEmail">user@email.com</p>
+            </div>
+            <button onclick="logout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-university"></i> CampusConnect
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#items" class="nav-link">Items</a>
+                <a href="#report" class="nav-link">Report</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Module Header -->
+    <div class="module-header">
+        <div class="overlay"></div>
+        <div class="module-header-content">
+            <h1><i class="fas fa-search"></i> Lost & Found</h1>
+            <p>Find your lost items or report items you found</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="module-container">
+        <!-- Report Section -->
+        <section id="report" class="report-section">
+            <div class="section-title">
+                <h2>Report an Item</h2>
+                <p>Help others by reporting lost or found items</p>
+            </div>
+
+            <form class="item-form" id="itemForm">
+                <div class="form-group">
+                    <label for="itemType">Item Type:</label>
+                    <select id="itemType" required>
+                        <option value="">Select Type</option>
+                        <option value="lost">Lost Item</option>
+                        <option value="found">Found Item</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemName">Item Name:</label>
+                    <input type="text" id="itemName" placeholder="e.g., Red Backpack, Keys, Phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemDesc">Description:</label>
+                    <textarea id="itemDesc" placeholder="Describe the item in detail..." rows="4" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Location:</label>
+                        <input type="text" id="location" placeholder="Where was it lost/found?" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date:</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactName">Your Name:</label>
+                    <input type="text" id="contactName" placeholder="Your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactPhone">Contact Number:</label>
+                    <input type="tel" id="contactPhone" placeholder="9876543210" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemPhoto">Photo of Item:</label>
+                    <div class="photo-upload">
+                        <div class="photo-input-group">
+                            <input type="file" id="itemPhoto" accept="image/*" onchange="previewPhoto(event, 'photoPreview')">
+                            <label for="itemPhoto" class="photo-upload-btn">
+                                <i class="fas fa-image"></i> Upload Photo
+                            </label>
+                            <button type="button" class="photo-capture-btn" onclick="capturePhoto('itemPhoto', 'photoPreview')">
+                                <i class="fas fa-camera"></i> Capture Photo
+                            </button>
+                        </div>
+                        <div id="photoPreview" class="photo-preview"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit Report
+                </button>
+            </form>
+        </section>
+
+        <!-- Items List Section -->
+        <section id="items" class="items-section">
+            <div class="section-title">
+                <h2>Recent Items</h2>
+                <p>Browse all lost and found items reported by students</p>
+            </div>
+
+            <div class="search-filter-section">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchItems" placeholder="Search by item name or location..." onkeyup="searchItems()">
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterItems('all')">All Items</button>
+                    <button class="filter-btn" onclick="filterItems('lost')">Lost</button>
+                    <button class="filter-btn" onclick="filterItems('found')">Found</button>
+                </div>
+            </div>
+
+            <div class="items-grid" id="itemsGrid">
+                <!-- Items will be added here dynamically -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>CampusConnect</h3>
+                <p>Building stronger campus communities</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: info@campusconnect.com</p>
+                <p>Phone: +91 9876543210</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 CampusConnect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="modules.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>
